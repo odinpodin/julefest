@@ -985,6 +985,106 @@
       color: #7c131d;
     }
 
+    /* Live attendee list ("Hvem kommer?") */
+    .attendees-section {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 8px;
+      background: rgba(212, 168, 67, 0.07);
+      border: 1px solid rgba(196, 150, 52, 0.34);
+      text-align: left;
+    }
+
+    .attendees-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .attendees-title {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #162a21;
+    }
+
+    .attendees-count {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(22, 42, 33, 0.1);
+      color: #162a21;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .attendees-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .attendee-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: rgba(255, 253, 247, 0.85);
+      border: 1px solid rgba(196, 150, 52, 0.22);
+      font-size: 0.88rem;
+      color: var(--ink-dark);
+    }
+
+    .attendee-name {
+      font-weight: 600;
+      color: #162a21;
+    }
+
+    .attendee-guests {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold-deep);
+      white-space: nowrap;
+    }
+
+    .attendees-empty {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .attendees-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .overview-link {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold-deep);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(156, 114, 34, 0.35);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .overview-link:hover {
+      color: #162a21;
+      border-color: #162a21;
+    }
+
     @media (max-width: 460px) {
       .rsvp-grid {
         grid-template-columns: 1fr;
@@ -1623,6 +1723,20 @@
             <div class="rsvp-feedback" id="rsvpFeedback" role="status" aria-live="polite"></div>
           </form>
         </section>
+
+        <!-- Live Attendee List ("Hvem kommer?") -->
+        <section class="attendees-section reveal-item" aria-label="Påmeldte gjester">
+          <div class="attendees-header">
+            <h3 class="attendees-title">Hvem kommer?</h3>
+            <span class="attendees-count" id="attendeesCount">0 personer</span>
+          </div>
+          <ul class="attendees-list" id="attendeesList">
+            <li class="attendees-empty">Laster påmeldingsliste...</li>
+          </ul>
+          <div class="attendees-footer">
+            <a class="overview-link" href="oversikt.html">Åpne full regneark-oversikt →</a>
+          </div>
+        </section>
       </div>
     </article>
 
@@ -1637,13 +1751,14 @@
     </div>
   </section>
 
+  <script src="config.js"></script>
   <script>
     // =========================================================================
     // KOBLING TIL GOOGLE SHEETS (Google Drive Excel):
-    // Lim inn Web App-URL-en fra Google Apps Script mellom anførselstegnene:
+    // Lim inn Web App-URL-en fra Google Apps Script i config.js (eller her):
     // Eksempel: "https://script.google.com/macros/s/AKfycb.../exec"
     // =========================================================================
-    const GOOGLE_SHEET_WEBHOOK_URL = "";
+    const GOOGLE_SHEET_WEBHOOK_URL = (window.GOOGLE_SHEET_WEBHOOK_URL || "").trim();
 
     (function () {
       const envelopeWrapper = document.getElementById('envelopeWrapper');
@@ -2236,6 +2351,63 @@
         rsvpGuests.value = clampGuests(Number(rsvpGuests.value) + 1);
       });
 
+      const attendeesList = document.getElementById('attendeesList');
+      const attendeesCount = document.getElementById('attendeesCount');
+
+      function renderAttendees(items) {
+        const list = Array.isArray(items) ? items : [];
+        const totalPersons = list.reduce((sum, r) => sum + (Number(r.antall) || 1), 0);
+        attendeesCount.textContent = `${totalPersons} ${totalPersons === 1 ? 'person' : 'personer'}`;
+
+        attendeesList.textContent = '';
+        if (list.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'attendees-empty';
+          empty.textContent = 'Ingen påmeldte ennå – bli den første!';
+          attendeesList.appendChild(empty);
+          return;
+        }
+
+        // Vis nyeste påmeldinger øverst
+        [...list].reverse().forEach((entry) => {
+          const li = document.createElement('li');
+          li.className = 'attendee-row';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'attendee-name';
+          nameSpan.textContent = entry.navn || 'Ukjent';
+
+          const countNum = Number(entry.antall) || 1;
+          const countSpan = document.createElement('span');
+          countSpan.className = 'attendee-guests';
+          countSpan.textContent = `${countNum} ${countNum === 1 ? 'pers.' : 'pers.'}`;
+
+          li.appendChild(nameSpan);
+          li.appendChild(countSpan);
+          attendeesList.appendChild(li);
+        });
+      }
+
+      async function loadAttendees() {
+        try {
+          if (GOOGLE_SHEET_WEBHOOK_URL) {
+            const res = await fetch(GOOGLE_SHEET_WEBHOOK_URL);
+            const data = await res.json();
+            if (data && Array.isArray(data.pameldinger)) {
+              renderAttendees(data.pameldinger);
+              return;
+            }
+          }
+          const localItems = JSON.parse(localStorage.getItem('skabu_julefest_rsvp') || '[]');
+          renderAttendees(localItems);
+        } catch (err) {
+          const localItems = JSON.parse(localStorage.getItem('skabu_julefest_rsvp') || '[]');
+          renderAttendees(localItems);
+        }
+      }
+
+      loadAttendees();
+
       rsvpForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const navn = rsvpName.value.trim();
@@ -2263,12 +2435,13 @@
         });
 
         try {
-          if (GOOGLE_SHEET_WEBHOOK_URL && GOOGLE_SHEET_WEBHOOK_URL.trim() !== '') {
-            await fetch(GOOGLE_SHEET_WEBHOOK_URL.trim(), {
+          if (GOOGLE_SHEET_WEBHOOK_URL) {
+            await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
               method: 'POST',
               mode: 'no-cors',
               body: payload
             });
+            await new Promise((resolve) => setTimeout(resolve, 650));
           } else {
             // Lokal testmodus før Google Sheets-lenken er limt inn
             const existing = JSON.parse(localStorage.getItem('skabu_julefest_rsvp') || '[]');
@@ -2288,6 +2461,7 @@
           rsvpForm.reset();
           rsvpGuests.value = '1';
           triggerCardHeadBoing();
+          loadAttendees();
         } catch (err) {
           rsvpFeedback.className = 'rsvp-feedback is-error';
           rsvpFeedback.textContent = 'Noe gikk galt ved innsending. Prøv igjen om et lite øyeblikk.';
