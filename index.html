@@ -528,8 +528,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 138px 16px 28px;
+      justify-content: flex-start;
+      padding: 158px 16px 36px;
       overflow-y: auto;
       pointer-events: none;
       opacity: 0;
@@ -547,7 +547,8 @@
       position: relative;
       width: 100%;
       max-width: 560px;
-      margin: auto;
+      margin: 0 auto;
+      flex-shrink: 0;
       background:
         radial-gradient(circle at top center, #fffef9 0%, var(--paper-bg) 55%, var(--paper-warm) 100%);
       color: var(--ink-dark);
@@ -1105,6 +1106,7 @@
     /* Close / Replay button below card */
     .card-actions {
       margin-top: 18px;
+      flex-shrink: 0;
       display: flex;
       justify-content: center;
       opacity: 0;
@@ -1758,7 +1760,10 @@
     // Lim inn Web App-URL-en fra Google Apps Script i config.js (eller her):
     // Eksempel: "https://script.google.com/macros/s/AKfycb.../exec"
     // =========================================================================
-    const GOOGLE_SHEET_WEBHOOK_URL = (window.GOOGLE_SHEET_WEBHOOK_URL || "").trim();
+    const GOOGLE_SHEET_WEBHOOK_URL = (
+      window.GOOGLE_SHEET_WEBHOOK_URL ||
+      "https://script.google.com/macros/s/AKfycbx0vjc0AKIoEycE2XgnIHU656yBugrxoqmGLB4TuivE4TBRbYeenz0P3ewTxwLGiLo-/exec"
+    ).trim();
 
     (function () {
       const envelopeWrapper = document.getElementById('envelopeWrapper');
@@ -2262,6 +2267,7 @@
         schedule(() => {
           document.body.classList.add('card-open');
           envelopeWrapper.classList.add('is-open', 'is-receded');
+          cardOverlay.scrollTop = 0;
           cardOverlay.classList.add('is-visible');
           cardOverlay.setAttribute('aria-hidden', 'false');
           isAnimating = false;
