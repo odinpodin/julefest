@@ -692,10 +692,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      margin: 18px auto 22px;
-      width: 72%;
-      max-width: 260px;
+      gap: 14px;
+      margin: 10px auto 18px;
+      width: 86%;
+      max-width: 340px;
     }
 
     .gold-divider-line {
@@ -704,12 +704,24 @@
       background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
     }
 
-    .gold-divider-diamond {
-      width: 7px;
-      height: 7px;
-      background: var(--gold-mid);
-      transform: rotate(45deg);
+    /* Illustrated Christmas Trout (Julefisk) ornament */
+    .julefisk-ornament {
+      width: 96px;
+      height: auto;
       flex-shrink: 0;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 8px rgba(22, 42, 33, 0.16));
+      animation: fishSwim 3.8s ease-in-out infinite;
+      transition: transform 0.25s ease;
+    }
+
+    .julefisk-ornament:hover {
+      transform: scale(1.1) rotate(-4deg);
+    }
+
+    @keyframes fishSwim {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
     }
 
     /* Hook text */
@@ -1354,10 +1366,80 @@
         <p class="card-eyebrow reveal-item">Skåbu fiskelaug inviterer til</p>
         <h2 class="card-title reveal-item">Julefest</h2>
 
-        <div class="gold-divider reveal-item" aria-hidden="true">
-          <span class="gold-divider-line"></span>
-          <span class="gold-divider-diamond"></span>
-          <span class="gold-divider-line"></span>
+        <div class="gold-divider reveal-item">
+          <span class="gold-divider-line" aria-hidden="true"></span>
+          <svg
+            class="julefisk-ornament"
+            id="julefiskOrnament"
+            viewBox="0 0 144 82"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Julefisk med nisselue"
+          >
+            <defs>
+              <linearGradient id="fishBodyGrad" x1="15%" y1="15%" x2="85%" y2="85%">
+                <stop offset="0%" stop-color="#2c5b46" />
+                <stop offset="42%" stop-color="#c99c3c" />
+                <stop offset="76%" stop-color="#f5d98a" />
+                <stop offset="100%" stop-color="#fff1c4" />
+              </linearGradient>
+              <linearGradient id="fishFinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#d8ab49" />
+                <stop offset="100%" stop-color="#8b631b" />
+              </linearGradient>
+              <linearGradient id="santaHatGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+                <stop offset="0%" stop-color="#d62839" />
+                <stop offset="60%" stop-color="#9e1422" />
+                <stop offset="100%" stop-color="#6b0a14" />
+              </linearGradient>
+            </defs>
+
+            <!-- Forked tail fin -->
+            <path d="M32,48 L9,33 Q17,48 9,64 L32,51 Z" fill="url(#fishFinGrad)" stroke="#7a5616" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M26,48 L14,40 M26,49 L14,57 M27,48.5 L16,48.5" stroke="#fff0be" stroke-opacity="0.45" stroke-width="1" stroke-linecap="round" />
+
+            <!-- Dorsal fin & authentic trout adipose fin -->
+            <path d="M54,32 C60,21 74,20 82,29 Z" fill="url(#fishFinGrad)" stroke="#7a5616" stroke-width="1.1" />
+            <path d="M37,39 C40,34 45,34 48,37 Z" fill="url(#fishFinGrad)" stroke="#7a5616" stroke-width="1" />
+
+            <!-- Lower fins -->
+            <path d="M46,60 C50,68 58,68 62,62 Z" fill="url(#fishFinGrad)" stroke="#7a5616" stroke-width="1" />
+            <path d="M78,63 C81,73 91,73 94,63 Z" fill="url(#fishFinGrad)" stroke="#7a5616" stroke-width="1.1" />
+
+            <!-- Main trout body -->
+            <path d="M27,49 C45,28 92,25 126,45 C132,48.5 132,52 125,55 C92,71 45,67 27,49 Z" fill="url(#fishBodyGrad)" stroke="#6d4c13" stroke-width="1.4" />
+
+            <!-- Soft golden belly shimmer -->
+            <path d="M44,56 C66,64 96,63 118,54" fill="none" stroke="#fff8de" stroke-opacity="0.72" stroke-width="2.4" stroke-linecap="round" />
+
+            <!-- Authentic Norwegian fjellørret speckles -->
+            <circle cx="54" cy="43" r="1.7" fill="#183829" opacity="0.75" />
+            <circle cx="64" cy="39" r="1.9" fill="#183829" opacity="0.75" />
+            <circle cx="74" cy="44" r="1.7" fill="#9e1422" opacity="0.82" />
+            <circle cx="84" cy="38" r="1.8" fill="#183829" opacity="0.72" />
+            <circle cx="62" cy="48" r="1.5" fill="#9e1422" opacity="0.78" />
+            <circle cx="92" cy="45" r="1.6" fill="#9e1422" opacity="0.8" />
+            <circle cx="46" cy="47" r="1.4" fill="#183829" opacity="0.65" />
+
+            <!-- Gill curve & happy smile -->
+            <path d="M100,38 Q94,49 101,60" fill="none" stroke="#6d4c13" stroke-width="1.4" stroke-linecap="round" opacity="0.75" />
+            <path d="M117,53 Q123,54 127,50.5" fill="none" stroke="#53380b" stroke-width="1.4" stroke-linecap="round" />
+
+            <!-- Eye with sparkle -->
+            <circle cx="113" cy="45.5" r="3.8" fill="#fffdf6" stroke="#4f350a" stroke-width="1" />
+            <circle cx="114" cy="45.5" r="2.2" fill="#13221a" />
+            <circle cx="114.9" cy="44.5" r="0.85" fill="#ffffff" />
+
+            <!-- Festive Crimson Santa Hat (Nisselue) -->
+            <path d="M90,33 C93,14 112,8 124,18 C115,17 110,22 117,34 Z" fill="url(#santaHatGrad)" stroke="#5b0810" stroke-width="1.1" stroke-linejoin="round" />
+            <!-- Fluffy white trim across trout brow -->
+            <path d="M87,32 Q94,27 101,30 Q109,27 118,33 Q121,36 116,38 Q106,36 96,38 Q88,38 87,32 Z" fill="#fffdf7" stroke="#d8c8a2" stroke-width="1" />
+            <!-- Fluffy white pom-pom -->
+            <circle cx="126" cy="19" r="4.8" fill="#fffdf7" stroke="#d8c8a2" stroke-width="1" />
+            <!-- Tiny gold star sparkle beside pom-pom -->
+            <path d="M135,10 L136.2,13.2 L139.4,14.4 L136.2,15.6 L135,18.8 L133.8,15.6 L130.6,14.4 L133.8,13.2 Z" fill="#d4a843" />
+          </svg>
+          <span class="gold-divider-line" aria-hidden="true"></span>
         </div>
 
         <!-- Exact opening hook -->
@@ -2048,6 +2130,15 @@
           cardHeadPop.classList.remove('is-boinging');
         }
       });
+
+      const julefiskOrnament = document.getElementById('julefiskOrnament');
+      if (julefiskOrnament) {
+        julefiskOrnament.addEventListener('click', () => {
+          playSealOpenChime();
+          const rect = julefiskOrnament.getBoundingClientRect();
+          spawnGoldBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        });
+      }
 
       /* ======================================================
          RSVP / Påmelding Form + Google Sheets Integration
